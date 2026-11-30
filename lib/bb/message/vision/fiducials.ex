@@ -120,4 +120,71 @@ defmodule BB.Message.Vision.Fiducials do
 
   defp inside?({x, y}, %{width: width, height: height}),
     do: x >= -0.5 and x <= width - 0.5 and y >= -0.5 and y <= height - 0.5
+
+  defimpl BB.Camera.Annotation do
+    @moduledoc """
+    Draws each marker over the frame it was found in: its outline, its ID
+    from its centre, and a dot on its first corner - the printed marker's top-left -
+    so which way up it is can be seen.
+
+    The layer lives for 250 milliseconds after capture. The detector publishes
+    once per frame, including frames with nothing in them, so a newer result
+    normally replaces this one within a frame interval; 250ms is two and a half
+    of those at 10fps and seven at 30fps. That rides out a dropped frame or a
+    slow detection without leaving a stalled detector's last sighting over live
+    video for long.
+    """
+
+    import BB.Unit
+
+    alias BB.Camera.Annotation.{Circle, Layer, Points, Text}
+
+    @lifetime ~u(250 millisecond)
+
+    @outline %{red: 0.0, green: 1.0, blue: 0.0, alpha: 1.0}
+    @first_corner %{red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0}
+    @label %{red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0}
+    @label_background %{red: 0.0, green: 0.0, blue: 0.0, alpha: 0.6}
+
+    def layer(fiducials) do
+      Layer.new!(
+        width: fiducials.width,
+        height: fiducials.height,
+        lifetime: @lifetime,
+        primitives: Enum.flat_map(fiducials.markers, &draw_marker/1)
+      )
+    end
+
+    # Fiducials put whole numbers at pixel centres, as OpenCV does; an
+    # annotation's origin is the top-left corner of the top-left pixel.
+    defp draw_marker(marker) do
+      [first | _] = corners = Enum.map(marker.corners, fn {x, y} -> {x + 0.5, y + 0.5} end)
+      side = side_length(corners)
+
+      [
+        Points.new!(type: :line_loop, points: corners, outline_color: @outline, thickness: 2.0),
+        Circle.new!(position: first, diameter: max(side / 6, 4.0), fill_color: @first_corner),
+        Text.new!(
+          position: centre(corners),
+          text: Integer.to_string(marker.id),
+          font_size: max(side / 3, 10.0),
+          text_color: @label,
+          background_color: @label_background
+        )
+      ]
+    end
+
+    defp centre(corners) do
+      {xs, ys} = Enum.unzip(corners)
+      {Enum.sum(xs) / 4, Enum.sum(ys) / 4}
+    end
+
+    defp side_length(corners) do
+      corners
+      |> Enum.zip(tl(corners) ++ [hd(corners)])
+      |> Enum.map(fn {{x1, y1}, {x2, y2}} -> :math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) end)
+      |> Enum.sum()
+      |> Kernel./(4)
+    end
+  end
 end

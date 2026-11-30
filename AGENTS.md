@@ -59,6 +59,12 @@ marker's physical size, and neither exists anywhere in the ecosystem yet.
   extent with whole numbers at pixel centres; that needs `width` and
   `height`, so it is the cross-field check. A detector can't see outside its
   frame, so a corner there means coordinates and dimensions disagree.
+- **`Fiducials` implements `BB.Camera.Annotation`**, so a viewer draws each
+  marker's outline, ID and first corner over the video without knowing the
+  payload. The lifetime is fixed at 250ms because the protocol sees only the
+  payload: a few frame intervals at common rates, since a result arrives with
+  every frame. Corners move by half a pixel on the way, from OpenCV's
+  pixel-centre origin to the annotation's pixel-corner one.
 - **No corner refinement.** OpenCV's default (`cornerRefinementMethod`
   none) puts corners on whole pixels, which the tests and the iex workflow
   are happy with. Sub-pixel refinement matters once markers become poses;
