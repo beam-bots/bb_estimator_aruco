@@ -40,8 +40,7 @@ if Code.ensure_loaded?(Igniter) do
 
       Print markers from the same dictionary:
 
-          dictionary = BB.Estimator.ArUco.dictionary(:dict_4x4_50)
-          Evision.ArUco.generateImageMarker(dictionary, 7, 400)
+          mix bb_estimator_aruco.gen.markers --dictionary dict_4x4_50
       """
     end
   end

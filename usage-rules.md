@@ -62,6 +62,18 @@ end
 
 `dictionary` may be a `param/1` reference; changing it rebuilds the detector.
 
+## Generating markers
+
+```bash
+mix bb_estimator_aruco.gen.markers -d dict_4x4_50 --ids 0..3,7 -o markers --sheet
+```
+
+Each marker goes to `<dictionary>_<id>.png`; `--sheet` adds
+`<dictionary>_sheet.png` with all of them tiled. `--size` sets the marker's
+side in pixels (default 400) and `--border` the white border (default one
+cell). IDs beyond the dictionary's size are refused. It needs only evision:
+it starts no application and no robot.
+
 ## The payload
 
 `BB.Message.Vision.Fiducials`:
@@ -79,10 +91,11 @@ frame. The corner order is how to tell a marker's orientation.
 
 - **Printing markers from a different dictionary.** They are not detected at
   all - not misread, just absent. Generate them with
-  `BB.Estimator.ArUco.dictionary/1` and `Evision.ArUco.generateImageMarker/3`.
+  `mix bb_estimator_aruco.gen.markers --dictionary <the estimator's dictionary>`.
 - **Printing markers without a white border.** The detector needs a quiet
   zone around the black outline; a marker printed edge-to-edge on dark
-  material is rarely found.
+  material is rarely found. The Mix task adds one cell's width by default;
+  don't trim it off.
 - **Reading an ID without its dictionary.** ID 7 in `:dict_4x4_50` and ID 7
   in `:dict_6x6_250` are unrelated markers, and the payload doesn't say which
   dictionary it came from.

@@ -43,7 +43,7 @@ defmodule BB.Estimator.ArUco do
   A marker's ID only means something within the dictionary it was generated
   from, and a marker from another dictionary is not detected at all. Print
   markers from the dictionary you configure, with
-  `Evision.ArUco.generateImageMarker/3`.
+  `mix bb_estimator_aruco.gen.markers`.
   """
 
   alias BB.Message

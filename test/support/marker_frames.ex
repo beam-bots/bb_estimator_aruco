@@ -41,8 +41,15 @@ defmodule BB.Estimator.ArUco.MarkerFrames do
         row(images, y)
       end
 
-    luma <> :binary.copy(<<128>>, div(@width * @height, 2))
+    i420(luma)
   end
+
+  @doc """
+  An I420 frame from a greyscale image's pixels: the Y plane as given, then
+  neutral U and V planes.
+  """
+  @spec i420(binary()) :: binary()
+  def i420(luma), do: luma <> :binary.copy(<<128>>, div(byte_size(luma), 2))
 
   @doc """
   The corners a marker drawn at `placement` should be found at: the centres

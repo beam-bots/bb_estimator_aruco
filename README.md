@@ -62,13 +62,14 @@ end
 ## Printing markers
 
 Print markers from the dictionary the estimator is configured with; a marker
-from any other dictionary is not detected. Leave a white border around each
-one at least as wide as one of its squares:
+from any other dictionary is not detected. `mix bb_estimator_aruco.gen.markers`
+writes them as PNGs, each with the white border the detector needs:
 
-```elixir
-dictionary = BB.Estimator.ArUco.dictionary(:dict_4x4_50)
-
-Evision.ArUco.generateImageMarker(dictionary, 7, 400)
-|> Evision.copyMakeBorder(100, 100, 100, 100, Evision.Constant.cv_BORDER_CONSTANT(), value: {255})
-|> then(&Evision.imwrite("marker_7.png", &1))
+```bash
+mix bb_estimator_aruco.gen.markers --dictionary dict_4x4_50 --ids 0..3,7 --output markers --sheet
 ```
+
+That writes `markers/dict_4x4_50_0.png` and so on, plus
+`markers/dict_4x4_50_sheet.png` with all of them on one page.
+`mix help bb_estimator_aruco.gen.markers` lists the options for marker size,
+border width and the rest.
