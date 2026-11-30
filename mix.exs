@@ -55,6 +55,7 @@ defmodule BB.Estimator.ArUco.MixProject do
   defp docs do
     [
       main: "readme",
+      logo: "assets/logo.png",
       extras:
         ["README.md", "CHANGELOG.md"]
         |> Enum.concat(Path.wildcard("documentation/**/*.{md,livemd,cheatmd}")),
@@ -76,8 +77,8 @@ defmodule BB.Estimator.ArUco.MixProject do
 
   defp deps do
     [
-      {:bb, bb_dep("~> 0.33")},
-      {:bb_camera, bb_dep("~> 0.2", :bb_camera)},
+      {:bb, bb_dep("~> 0.34")},
+      {:bb_camera, bb_dep("~> 0.3", :bb_camera)},
       {:evision, "~> 1.1"},
 
       # dev/test
