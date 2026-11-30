@@ -87,6 +87,11 @@ frame's top-left, in the marker's own order: top-left, top-right,
 bottom-right, bottom-left *as printed*, however the marker is rotated in the
 frame. The corner order is how to tell a marker's orientation.
 
+`Fiducials` implements `BB.Camera.Annotation`, so a viewer such as
+`bb_liveview` draws each marker over the camera's video as an outline, a dot
+on its first corner and its ID. The layer lasts 250 ms after the frame it came
+from, so it clears by itself if the estimator stops.
+
 ## Anti-patterns
 
 - **Printing markers from a different dictionary.** They are not detected at
